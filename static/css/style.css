@@ -568,41 +568,53 @@ a:hover { color: var(--link-hover); }
 
 .pub-modal-nav {
   display: flex;
-  align-items: center;
+  gap: 0.75rem;
   justify-content: space-between;
-  margin-top: 2rem;
-  padding: 1.5rem 0;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--border);
 }
 
 .pub-nav-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 48%;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  background: none;
-  border: none;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
   color: var(--text-secondary);
+  font: inherit;
   cursor: pointer;
-  max-width: 40%;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
+.pub-nav-btn:hover, .pub-nav-btn:focus-visible { border-color: var(--link); background: var(--bg-alt); color: var(--link); outline: none; }
+.pub-nav-btn.next { justify-content: flex-end; text-align: right; }
+.pub-nav-btn.prev { text-align: left; }
 
-.pub-nav-btn:hover { color: var(--text); }
-
-.pub-nav-btn .nav-arrow {
-  font-size: 2.8rem;
-  flex-shrink: 0;
-  line-height: 1;
+.pub-nav-btn .nav-arrow { flex-shrink: 0; }
+.pub-nav-btn .nav-text { display: flex; flex-direction: column; min-width: 0; gap: 0.1rem; }
+.pub-nav-btn .nav-kind {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
-
 .pub-nav-btn .nav-label {
-  font-size: 1.05em;
-  line-height: 1.4;
-  text-align: left;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-.pub-nav-btn.prev .nav-label { text-align: left; }
-.pub-nav-btn.next .nav-label { text-align: right; }
-.pub-nav-btn.next { flex-direction: row-reverse; }
+.pub-nav-btn:hover .nav-label, .pub-nav-btn:focus-visible .nav-label { color: var(--link); }
 
 .pub[data-index] .pub-title,
 .pub[data-index] .pub-authors { cursor: pointer; }

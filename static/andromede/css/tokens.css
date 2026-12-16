@@ -1,0 +1,62 @@
+.andromede-post {
+  --white: var(--bg);
+  --cream: var(--bg-alt);
+  --stone: var(--border);
+  --ink: var(--text);
+  --muted: #b0b4ba;
+  --a-blue: var(--link);
+  --blue-light: #9bbcf0;
+
+  --fg: var(--ink);
+  --fg-soft: var(--text-secondary);
+  --line: var(--ink);
+  --a-accent: var(--a-blue);
+  --accent-fg: var(--cream);
+  --button-fill: var(--blue-light);
+  --button-fill-fg: var(--ink);
+
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --dots: "Doto", var(--mono);
+
+  --fs-1: 0.875rem;
+  --fs-2: clamp(0.875rem, 0.85rem + 0.2vw, 1rem);
+  --fs-3: clamp(1rem, min(0.7rem + 1vw, 0.975rem + 0.4vw), 1.25rem);
+  --fs-4: clamp(1.25rem, min(0.75rem + 1.8vw, 1.2rem + 0.75vw), 1.75rem);
+  --fs-5: clamp(1.5rem, min(0.75rem + 3vw, 1.5rem + 1vw), 2.25rem);
+
+  --text-xs: var(--fs-1);
+  --text-sm: var(--fs-1);
+  --text-ui: var(--fs-2);
+  --text-item: var(--fs-2);
+  --a-text: var(--fs-3);
+  --text-lg: var(--fs-3);
+  --text-label: var(--fs-3);
+  --title-sm: var(--fs-3);
+  --title: var(--fs-4);
+  --heading: var(--fs-5);
+  --page-title: var(--fs-5);
+  --display: var(--fs-5);
+  --leading: 1.35;
+  --body-font: var(--sans);
+  --body-weight: 350;
+
+  --gutter: clamp(min(6vw, 20px), 4vw, 56px);
+  --content: clamp(42rem, 66vw, 57.0625rem);
+  --section-y: clamp(48px, 5vw, 64px);
+  --header-h: clamp(68px, 6.5vw, 88px);
+  --ease: cubic-bezier(0.86, 0, 0.07, 1);
+}
+
+/* Read the post in the Andromede blog font, not the personal site's. */
+.andromede-post { font-family: var(--sans); font-weight: var(--body-weight); color: var(--ink); }
+.andromede-post h1, .andromede-post h2, .andromede-post h3 { font-family: var(--sans); color: var(--ink); }
+.andromede-post .prose a { color: var(--link); }
+.andromede-post .prose a:hover { color: var(--link-hover); }
+/* Body text justified, as on the rest of the personal site. */
+.andromede-post .prose > p, .andromede-post .prose > ul > li, .andromede-post .prose > ol > li { text-align: justify; }
+/* Centre the reading column in the page instead of hugging the left edge. */
+.andromede-post article.post { max-width: 880px; margin-left: auto; margin-right: auto; }
+.andromede-post .prose { max-width: none; }
+/* Same breathing room under the nav bar as the other pages' headings. */
+.andromede-post article.post { padding-top: 24px; }

@@ -1,6 +1,7 @@
 ---
 title: "Hello World"
 date: 2026-03-22
+draft: true
 summary: "First post on the new site. A fresh start with something simpler."
 ---
 
@@ -15,6 +16,7 @@ This is a test post. You can write blog posts in **Markdown** — just create a 
 ---
 title: "My Post Title"
 date: 2026-03-22
+draft: true
 summary: "A short description that appears on the blog list."
 ---
 ```
