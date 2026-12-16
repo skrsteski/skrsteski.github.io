@@ -599,9 +599,7 @@ a:hover { color: var(--link-hover); }
 .pub-nav-btn .nav-text { display: flex; flex-direction: column; min-width: 0; gap: 0.1rem; }
 .pub-nav-btn .nav-kind {
   font-family: var(--font-heading);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
   color: var(--text-secondary);
 }
 .pub-nav-btn .nav-label {
