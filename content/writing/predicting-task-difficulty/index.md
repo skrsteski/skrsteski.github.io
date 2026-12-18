@@ -17,7 +17,7 @@ links:
 
 ## The difficulty with difficulty
 
-While we were working on creating environments and tasks for both web and tool use agents, one particular problem kept recurring: it was extremely difficult to create difficult tasks! Unlike regular tasks (think QA), these involve sequential decision-making, which makes things harder due to factors like stochasticity, incomplete information and so on.
+While we were working on creating environments and tasks for both web and tool use agents, one particular problem kept recurring: it was extremely difficult to create difficult tasks! Unlike regular tasks (think QA), these involve sequential decision-making, which makes things harder due to factors like stochasticity, incomplete information and so on. This is an important problem that we assume many researchers and companies are struggling to overcome.
 
 Say we wanted to train an agent. There is presumably little to be gained from giving it tasks it has already mastered, and perhaps just as little from giving it tasks well beyond its reach. This is reminiscent of Vygotsky’s [zone of proximal development](https://home.fau.edu/musgrove/web/vygotsky1978.pdf#page=24). **How, then, would we go about selecting tasks of appropriate difficulty?** The problem is that there is no simple way to tell how difficult a task is. One typically incurs a considerable cost by having humans or agents attempt the tasks, or sacrifices estimation accuracy by relying on cheap proxies. Ideally, we would like something that is both cheap and accurate.
 
