@@ -50,7 +50,7 @@ What follows is a conceptual overview of how to move towards solving these probl
 
 But why not simply use the pass rate from before? Say we have two tasks, $T_1$ and $T_2$, both with a pass rate of 50%. What if our strongest agents attempted $T_1$ and our weakest attempted $T_2$? Intuitively, we would say that $T_1$ is more difficult. But how do we know which agents are more capable in the first place? Presumably, by looking at the difficulty of the tasks they can solve. Aha, we seem to be going in circles...
 
-Luckily, we can estimate both quantities simultaneously using Item Response Theory (IRT). IRT is a psychometric framework that models the relationship between an individual's latent trait (e.g., intelligence, knowledge, anxiety) and their responses to specific test items. In our case, the "individual" is the agent, and the "test items" are the tasks. Consider the input to be an agent-task matrix:
+Luckily, as long as agents and tasks overlap enough, we can estimate both quantities simultaneously using Item Response Theory (IRT). IRT is a psychometric framework that models the relationship between an individual's latent trait (e.g., intelligence, knowledge, anxiety) and their responses to specific test items. In our case, the "individual" is the agent, and the "test items" are the tasks. Consider the input to be an agent-task matrix:
 
 $$
 Y =
