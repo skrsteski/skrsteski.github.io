@@ -444,46 +444,34 @@ a:hover { color: var(--link-hover); }
 .pub-links a { color: var(--blue); text-decoration: underline; }
 .pub-links a:hover { color: var(--link-hover); }
 
-/* ── Projects Grid ──────────────────────────────────── */
-.projects-sub { color: var(--text-secondary); margin-bottom: 1.5rem; }
-
-.project-grid {
+/* ── Writing ─────────────────────────────────────────── */
+.writing-intro { color: var(--text-secondary); margin-bottom: 2.25rem; }
+.writing-list { list-style: none; }
+.writing-item {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 132px minmax(0, 1fr) auto;
   gap: 1.5rem;
-}
-
-.project-card {
-  display: flex;
-  flex-direction: column;
+  align-items: center;
+  position: relative;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 5px;
-  overflow: hidden;
-  color: var(--text);
+  transition: border-color 0.15s;
 }
-
-.project-card img {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-}
-
-.project-card-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; }
-.project-card-body .pub-links { margin-top: auto; }
-.project-card-title { font-weight: 600; margin-bottom: 0.4rem; line-height: 1.3; }
-.project-card-desc { color: var(--text-secondary); margin-bottom: 0.5rem; line-height: 1.6; text-align: left; }
-.project-tags { display: none; }
-
-/* ── Blog ───────────────────────────────────────────── */
-.blog-list { list-style: none; }
-.blog-list li { margin-bottom: 1.5rem; }
-.blog-list .post-title { font-weight: 500; }
-.blog-list .post-title a { text-decoration: none; }
-.blog-list .post-title a:hover { text-decoration: underline; }
-.blog-list .post-date { color: var(--text-secondary); }
-.blog-list .post-summary { color: var(--text-secondary); margin-top: 0.2rem; }
+.writing-item:hover, .writing-item:focus-within { border-color: var(--link); }
+.writing-item:hover h3 a { color: var(--accent); }
+/* The title link covers the whole box; the small links stay on top of it. */
+.writing-text h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 5px; }
+.writing-text .pub-links { position: relative; z-index: 1; width: fit-content; }
+.writing-hills { margin-right: 0.75rem; overflow: visible; fill: none; stroke: #a3aab4; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.writing-hills circle { fill: var(--bg); transition: stroke 0.15s; }
+.writing-item:hover .writing-hills circle { stroke: var(--link); }
+.writing-thumb { display: block; }
+.writing-thumb img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.writing-text h3 { font-size: 1.35rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.25rem; }
+.writing-text h3 a { color: inherit; text-decoration: none; }
+.writing-date { color: var(--text-secondary); margin-bottom: 0.15rem; }
 
 /* Blog post content */
 .post-content { max-width: 720px; margin: 2rem auto 0; }
@@ -496,6 +484,24 @@ a:hover { color: var(--link-hover); }
 .post-content pre code { background: none; padding: 0; }
 .post-content blockquote { border-left: 3px solid var(--border); padding-left: 1rem; color: var(--text-secondary); margin: 1rem 0; }
 .post-meta { color: var(--text-secondary); margin-bottom: 0; }
+
+.post { max-width: 720px; margin: 2.5rem auto 0; }
+.post p { text-align: left; }
+.post .post-content h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: 0.8rem; }
+.post .post-content h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.post .post-content ul { padding-left: 1.3rem; margin-bottom: 1rem; }
+.post .post-content li { margin-bottom: 0.75rem; }
+.post .post-content .post-image { display: block; width: 100%; height: auto; max-width: 100%; margin: 0 auto 2rem; }
+.post figure { margin: 1.75rem 0; }
+.post figure img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.post figure svg { display: block; width: 100%; height: auto; font-family: var(--font); }
+.post figcaption { color: var(--text-secondary); margin-top: 0.6rem; text-align: center; }
+.post table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+.post th, .post td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--border); }
+.post td:first-child { white-space: nowrap; }
+.post .katex { font-size: 1.08em; }
+.post .katex .accent { color: inherit; }
+.post .katex-display { margin: 1.25rem 0; padding: 0.25rem 0; overflow-x: auto; overflow-y: hidden; }
 
 /* ── Publication Modal ───────────────────────────────── */
 .pub-modal {
@@ -645,11 +651,10 @@ footer { margin-top: 3rem; }
   .cv-item-header { flex-direction: column; gap: 0; }
   .exp-item { gap: 0.8rem; }
   .exp-logo, .exp-logo img { width: 36px; height: 36px; }
-  .project-grid { grid-template-columns: 1fr; }
+  .writing-hills { display: none; }
+  .writing-item { grid-template-columns: 112px minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .post .katex-display .katex { font-size: 0.84em; }
+  .post td:first-child { white-space: normal; }
   .pub-modal-content { width: calc(100% - 2rem); padding: 1.25rem; }
   .pub-nav-btn .nav-label { display: none; }
-}
-
-@media (max-width: 400px) {
-  .project-grid { grid-template-columns: 1fr; }
 }

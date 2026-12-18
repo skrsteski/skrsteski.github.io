@@ -20,7 +20,7 @@
       <div class="nav-right">
         <a href="/cv/"{{ if eq .RelPermalink "/cv/" }} class="active"{{ end }}>cv</a>
         <a href="/publications/"{{ if eq .RelPermalink "/publications/" }} class="active"{{ end }}>publications</a>
-        <a href="/projects/"{{ if or (eq .RelPermalink "/projects/") (hasPrefix .RelPermalink "/blog/") }} class="active"{{ end }}>projects</a>
+        <a href="/writing/"{{ if hasPrefix .RelPermalink "/writing/" }} class="active"{{ end }}>writing</a>
       </div>
     </div>
     <main>

@@ -1,0 +1,159 @@
+---
+title: "Notes on Predicting Task Difficulty"
+date: 2026-12-18
+summary: "Can we estimate how difficult a task is prior to solver rollouts?"
+description: "Can we estimate how difficult a task is prior to solver rollouts?"
+thumb: "sisyphus-print.jpg"
+links:
+  - name: "paper"
+    url: "https://arxiv.org/abs/2608.05797"
+  - name: "data"
+    url: "https://huggingface.co/datasets/Andromede-AI/messier"
+---
+
+![Sisyphus, print by Jan Mesker after Antonio Zanchi](sisyphus-print-wide.jpg "Jan Mesker, after Antonio Zanchi, *Sisyphus*, c. 1877–1890. [Rijksmuseum](http://hdl.handle.net/10934/RM0001.collect.153752), Amsterdam.")
+
+*This is an exploratory brain dump, written while we were turning a rough intuition into something more concrete. Some of these ideas made it into the [paper](https://arxiv.org/abs/2608.05797), some evolved along the way, and others remain unexplored.*
+
+## The difficulty with difficulty
+
+While we were working on creating environments and tasks for both web and tool use, one particular problem kept recurring: it was extremely difficult to create difficult tasks! This is an important problem that we assume many researchers and companies are struggling to overcome. The main difference from regular tasks (think QA) is the sequential decision-making, which makes things harder due to factors like stochasticity, incomplete information and so on.
+
+There are a few properties that we are interested in measuring when it comes to RL environments and tasks, especially when they are automatically generated. The goal of _this_ work is to define better ways of measuring empirical difficulty and, potentially, contamination. The notion of "better" is somewhat fuzzy. To clear it up, we will take a look at common ways of measuring these constructs, think about their problems, and subsequently identify ideas to solve them (at least partially).
+
+**Difficulty.** We could consider one of the gold standards for measuring difficulty to be the time needed for a human expert to complete a task (see [METR](https://arxiv.org/abs/2503.14499)). However, this approach does not really scale as it relies on tedious human effort. Instead, we can consider it a gold standard that we aim to approximate. But is this really the gold standard or is it a proxy for something else? And what is "something else"? The answer to the first question is that it is a proxy, where the human serves as a reference point, and the effort exerted is represented through time. That makes it slippery, as it depends heavily on who is doing the task (some humans are faster than others because of expertise or familiarity). Interestingly, even if we fix the human completion time, two tasks might differ considerably in how difficult they are for an agent (see [Tracking Difficulty with Feature Portfolios](https://www.lesswrong.com/posts/BfhyJFyMGZL3ughc4/tracking-difficulty-with-feature-portfolios) for a discussion on this). For the second question, we can think of "something else" as the mysterious construct we call difficulty: it is abstract and relative to a reference point or population. As a side note, recent research ([BRIDGE](https://mcgill-nlp.github.io/BRIDGE/)) shows some interesting connections between these questions. Either way, using humans is expensive, and we want something cheaper. We are aware of two alternatives:
+
+- **Proxy 1:** You run each task and record its pass@k, or any other metric you have defined. Because you are running multiple agents over the tasks, you end up with multiple pass@k values for each task. Then you aggregate them, for example, by taking the maximum pass@k per task. Finally, you define buckets such as "easy, medium, hard", each with its own threshold over the metric you are computing. For example:
+  $$
+  \operatorname{difficulty}(t)=
+  \begin{cases}
+  \text{hard} & 0 \leq s_t < 0.2 \\
+  \text{medium} & 0.2 \leq s_t < 0.6 \\
+  \text{easy} & 0.6 \leq s_t \leq 1
+  \end{cases}
+  $$
+  where $s_t$ is the aggregated pass@k for task $t$. The problem with this proxy is that it requires large amounts of resources (compute and time, especially for long-horizon datasets) as it needs scores, which are only obtainable if we run rollouts.
+
+- **Proxy 2:** Alternatively, you can approximate difficulty by counting the number of steps needed to complete a task. For example, in tool-use environments, if $T_1$ took 20 tool calls on average across successful attempts, and $T_2$ took 50, we might say that $T_2$ is more difficult. Similarly, we could bucketize tasks based on this metric. If we have full access to the task and environment, it can be calculated from the reference solution; if not, rollouts are needed to estimate it and we are back at square one. However, it is questionable how accurate this proxy is. Consider a task with 100 steps, all of which perform the same action. It is certainly harder than a task that requires the same action for only 50 steps (Sisyphus would agree). However, it is unclear whether it is harder than a task requiring 20 steps of complex dependencies and problem solving.
+
+Both approaches come with some pretty disappointing caveats, and we are looking for something better, both in accuracy and computational efficiency. In other words, we would like an inexpensive approximation and a task-local notion of difficulty that lets us predict whether a task is likely to be easy or hard prior to spending large amounts of compute. If successful, this would allow us to calibrate task difficulty at generation time or, for instance, introduce progressively more difficult tasks during training (curriculum learning).
+
+**Contamination.** One possible reason why benchmarks are easily saturated without us noticing a corresponding qualitative improvement in agents is contamination. Intuitively, contamination is supposed to play a significant part in difficulty. Something analogous happens when we, as humans, are given a task that we have not seen before: we might be surprised (the setting in which we see the information is novel), potentially making the task harder. If, on the other hand, we had seen the same task before and memorized its solution, we would probably find it trivial.
+
+## Methodology
+
+What follows is a conceptual overview of how to move towards solving these problems. We describe 1) how to estimate the mysterious notion of difficulty from existing rollouts, and 2) some ideas for features (cheap, available without rollouts) that a model can be trained on to predict this estimate for previously unseen tasks.
+
+### Stage 1: Constructing the difficulty target
+
+But why not simply use the pass rate from before? Say we have two tasks, $T_1$ and $T_2$, both with a pass rate of 50%. What if our strongest agents attempted $T_1$ and our weakest attempted $T_2$? Intuitively, we would say that $T_1$ is more difficult. But how do we know which agents are more capable in the first place? Presumably, by looking at the difficulty of the tasks they can solve. Aha, we seem to be going in circles...
+
+Luckily, we can estimate both quantities simultaneously using Item Response Theory (IRT). IRT is a psychometric framework that models the relationship between an individual's latent trait (e.g., intelligence, knowledge, anxiety) and their responses to specific test items. In our case, the "individual" is the agent, and the "test items" are the tasks. Consider the input to be an agent-task matrix:
+
+$$
+Y =
+\begin{array}{r|ccccc}
+ & \text{task 1} & \text{task 2} & \text{task 3} & \text{task 4} & \text{task 5} \\
+\hline
+\text{agent 1} & 1 & 0 & x & 0 & 1 \\
+\text{agent 2} & 1 & x & 0 & x & 0 \\
+\text{agent 3} & x & 1 & 0 & 0 & 1 \\
+\text{agent 4} & 1 & 0 & x & 1 & x
+\end{array}
+$$
+
+where $1$ denotes success, $0$ denotes failure, and $x$ denotes a missing evaluation. Each row is a unique agent configuration (say, Claude Sonnet 4.5), and each column is a unique task. Luckily, we have already collected the necessary data (see [Messier](https://huggingface.co/datasets/Andromede-AI/messier)). Other datasets may exist by the time you read this, and perhaps they can be combined. The first thing to notice is that the matrix will likely be sparse (roughly 5-10% filled). The second thing to note is that we want to model the following (also known as the [Rasch model](https://en.wikipedia.org/wiki/Rasch_model)):
+
+$$
+P(Y_{ij}=1 \mid \theta_i,\beta_j)
+= \sigma(\theta_i-\beta_j)
+= \frac{1}{1+e^{-(\theta_i-\beta_j)}}
+$$
+
+where we aim to learn two sets of _scalars_: $\theta_i$, representing agent capability (one per agent), and $\beta_j$, representing task difficulty (one per task). This is somewhat similar to matrix factorization, with the difference being that the latent quantities interact through a scalar difference rather than a dot product. Why would these parameters represent difficulty? Because of how the model is defined. Think about these three cases:
+
+
+$$
+\begin{alignedat}{2}
+\theta_i = \beta_j &\implies \text{capability} = \text{difficulty} &\quad P(Y_{ij}{=}1) &= 0.5 \\
+\theta_i > \beta_j &\implies \text{capability} > \text{difficulty} &\quad P(Y_{ij}{=}1) &> 0.5 \\
+\theta_i < \beta_j &\implies \text{capability} < \text{difficulty} &\quad P(Y_{ij}{=}1) &< 0.5
+\end{alignedat}
+$$
+
+
+So, just by predicting 1s (successes) and 0s (failures), we are going to learn the scalars, which will represent the overall capability of an agent and the overall difficulty of a task. When we say _overall_, we really mean overall. That means the scalar might absorb difficulty in its intended meaning, feasibility, contamination, and some noise. The same goes for capability: capability in its intended meaning, scaffold effectiveness, and some noise. The next step would be to consider what we are interested in (difficulty, contamination, feasibility of a task) and see how much of it we can explain through the learned $\beta_j$. Or perhaps some more expressive model can be used and its resulting geometry can be analyzed (for instance matrix factorization) to find the constructs we want - though note that more data will probably be required as the number of parameters will grow. We leave this as food for thought.
+
+"But $\beta$ is an estimate that probably has some noise, and you want to train something to estimate an estimate?" - that is an entirely valid line of reasoning. The motivation comes in part from prior work in psychometrics, where IRT has been used to estimate latent difficulty from response patterns. We can also account for some of that noise. If we fit the model with a prior over capabilities and difficulties (for example, through variational inference), each $\beta_j$ comes with an estimate of its uncertainty, so tasks with only a few observations can count for less when we train the Stage 2 model.
+
+If you thought: "But how does this make sense? It's not like we would have the 0s and 1s. For that, you would have to run rollouts." That's the neat thing — we don't! The entire point of Stage 1 is to build the targets using existing rollout data, and that is it. A regression model would then be used at inference time to predict difficulty for new tasks (expanded in Stage 2 below). So think about Stage 1 as data annotation.
+
+Something else to consider: capability for models could be hierarchical, as Claude Sonnet 4.6 is not completely independent of Claude Sonnet 4.5. Perhaps we can draw some predictive power from the company and/or model family. This might help alleviate the sparsity problem of the matrix, as related models could share statistical strength without us having to treat them as identical. A similar idea was explored in [Agent Psychometrics](https://arxiv.org/abs/2604.00594) (Ge et al.), where an agent's ability is split into an LLM part and a scaffold part, so agents that share either one also share data.
+
+### Stage 2: Predicting difficulty
+
+Given some _cheap features_ as input, we want to predict $\beta$ (the target we built in Stage 1). This is a regression problem, as the model is trained to predict a scalar. As input features, we want to introduce common things such as embeddings, dates, and metadata. 
+
+Initially, we thought of using the log probabilities assigned by $N$ open-weight models to the task description. If the description contains unfamiliar information, we might expect the probabilities assigned to its tokens to be lower (the context is surprising; recall the human analogy from before). We can quantify this through mean token surprisal:
+
+$$
+s(m,t) =
+-\frac{1}{L_m}
+\sum_{\ell=1}^{L_m}
+\log p_m(x_\ell \mid x_{<\ell})
+$$
+
+where $x_1,\ldots,x_{L_m}$ is the task description tokenized by model $m$, and $p_m(x_\ell \mid x_{<\ell})$ is the probability the model assigns to token $x_\ell$ given the preceding context. As features, we can then keep a vector of size $N$ for each task:
+
+$$
+\mathbf{s}(t) =
+\big[s(m_1,t),s(m_2,t),\ldots,s(m_N,t)\big]
+$$
+
+Because each of these models is different (different vocabularies, architectures, tokenizers, training procedures, etc.), we might want to normalize these values to make them more comparable. One way is min-max normalization, which would bring all models to a common range:
+
+$$
+\tilde{s}(m,t) = \frac{s(m,t) - s_{\min}(m)}{s_{\max}(m) - s_{\min}(m)}
+$$
+
+Since surprisal is lower-bounded by zero, we can take $s_{\min}(m)=0$ as our reference point. But what is the maximum? A natural first guess is a model that is completely clueless, meaning it assigns a uniform distribution over its vocabulary $\mathcal{V}_m$. The surprisal of any token would then be $\log|\mathcal{V}_m|$. However, a model can do worse than clueless: it can be confidently wrong. So this is a reference point rather than a true maximum. Alternatively, we could run a few sequences of random tokens (gibberish) through the model and use their mean surprisal as an empirical reference point for normalization. Which one works better is a matter of experimentation. Either way, we think normalization may be required to facilitate comparability. To illustrate this feature, consider the following hypothetical cases:
+
+| Surprisal across models | Interpretation |
+| --- | --- |
+| $[0.09, 0.10, 0.09, 0.10, 0.10]$ | Low variance, low mean: consistent across models, potentially easy or familiar. |
+| $[0.09, 0.17, 0.13, 0.26, 0.16]$ | Higher variance: some models find the task much more familiar than others, potentially a sign of uneven exposure. |
+| $[0.45, 0.48, 0.44, 0.49, 0.46]$ | High mean: the task is surprising across models and might be more difficult. |
+
+These are, of course, intuitions. Linguistic surprise does not necessarily translate into difficulty, but perhaps there is enough of a relationship between the two to make it a useful predictive feature. To get a feeling for what these values actually look like, we measured mean token surprisal under OLMo-1B over a few categories of short prompts, with random-token strings as a control. The results are shown below. Interestingly, mean surprisal is lowest for code. But how much of this can be attributed to familiarity, and how much to the syntactic constraints of the language itself?
+
+![Mean token surprisal under OLMo-1B across prompt categories. Bars show means over five prompts per category, and error bars show standard deviations.](olmo-surprisal.svg)
+
+Surprisal also relates closely to information theory. By using open-weight models, we are implicitly making use of information encoded in the data the companies trained their models on, potentially including data from RL environments. If two models have significant correlations in their surprisal patterns for some class of tasks, environments, or benchmarks, perhaps this tells us something about similarities in their training data or the processes used to generate said data.
+
+Another feature that could be explored is mutual information between the task description and the verifier (or some representation of the desired solution). If the information needed to solve a task is mostly contained in the question, it might be easier. If solving the task requires knowledge or information collected through interaction with the environment, then it might be harder.
+
+The main research problem is thus finding a feature set that enables accurate prediction of $\beta$.
+
+### Unexplained difficulty, contamination, and feasibility
+
+But there is something else we find interesting. What can we learn from the cases where the predictions of the regression model are wrong?
+
+Consider a holdout set of tasks for which the predicted $\hat{\beta}$ differs considerably from the empirical $\beta$ obtained through rollouts and IRT. In a way, these represent two different sources of information. In the first one (the prediction), we have encoded the knowledge of the available data up to now, and we skip the interaction with the environment, hoping that it is sufficiently represented. This is the primary reason why it is considered cheap. In the second one (the actual rollouts), the interaction did happen, so we have information that the prediction never had access to. This causes a divide in information that we might exploit. Assuming that this information is not already encoded in the features (otherwise, the prediction would account for it), the difference,
+
+$$
+r_j = \beta_j - \hat{\beta}_j
+$$
+
+is the unexplained difficulty.
+
+If a task is contaminated, models might do better on it than the features suggest they should have. So $\beta_j$ is lower than $\hat{\beta}_j$, and the residual is negative. Now look at which tasks have large negative residuals and high cross-model surprisal variance. High variance means that some models found the instruction much more surprising than others. Could this, in combination with an unexpectedly low difficulty, be a signature of contamination? (See also [Li, 2023](https://arxiv.org/abs/2309.10677) for a related idea in static benchmarks.)
+
+On the other hand, if a task is infeasible, models might do worse on it than the features suggest, so $\beta_j$ is higher than $\hat{\beta}_j$, and the residual is positive. For example, the environment might be broken, or the verifier might reject correct solutions.
+
+So it's interesting that the cases where our predictor is wrong might themselves be informative. Instead of treating the residuals purely as errors, we could investigate whether they reveal properties of the task or its environment that our features do not account for.
+
+## Some connections (with a hint of speculation)
+
+An interesting connection is with humans. Imagine being able to predict the difficulty of a question on the SAT. That would certainly help the designers (the students, less so). Such an approach might involve gathering information about what happens in the brain when a human is presented with a task. There are already some interesting ways of approximating aspects of this. One is pupillometry, as pupil dilation often increases with mental effort ([Hess and Polt, 1964](https://doi.org/10.1126/science.143.3611.1190)) and working memory load ([Kahneman and Beatty, 1966](https://doi.org/10.1126/science.154.3756.1583)). It is relatively inexpensive, but sensitive to lighting, fatigue, emotion, and individual differences. Another is EEG, where electrical brain activity can provide signals related to workload, attention, fatigue, and confusion. Typical signals include changes in theta and alpha bands ([Gevins et al., 1997](https://doi.org/10.1093/cercor/7.4.374)). And then there are other possibilities, such as fMRI ([Braver et al., 1997](https://doi.org/10.1006/nimg.1996.0247)) and friends.
+
+Perhaps studying this question with AI agents gives us a simplified problem from which some of the findings could eventually be transferred to the human domain as well. In our case, we have direct access to the internal activations and probability distributions of open-weight models, whereas for humans we have to rely on measuring instruments to approximate internal processes. We wonder how much we could learn about the nature of difficulty itself by studying it in systems that we can observe so directly.

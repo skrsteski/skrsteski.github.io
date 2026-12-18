@@ -1,0 +1,21 @@
+{{ define "main" }}
+<div class="page-narrow">
+  <h2>Writing</h2>
+  <p class="writing-intro">Sharing some stuff I've been working on and had the time to write about. More projects can be found on my <a href="https://github.com/skrsteski" target="_blank">GitHub</a>.</p>
+  <ul class="writing-list">
+    {{ range .RegularPages.ByDate.Reverse }}
+    <li class="writing-item">
+      {{ $page := . }}
+      {{ with .Params.thumb }}{{ with $page.Resources.Get . }}{{ with .Fill "480x360 Top q84" }}<a class="writing-thumb" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ .RelPermalink }}" width="240" height="180" alt=""></a>{{ end }}{{ end }}{{ end }}
+      <div class="writing-text">
+        <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        <p class="writing-date">{{ .Date.Format "January 2, 2006" }}</p>
+        {{ partial "links.html" . }}
+      </div>
+      <svg class="writing-hills" data-seed="{{ .Title }}" viewBox="0 0 150 64" width="150" height="64" aria-hidden="true"><path/><circle r="6"/></svg>
+    </li>
+    {{ end }}
+  </ul>
+</div>
+<script src="/js/hills.js" defer></script>
+{{ end }}

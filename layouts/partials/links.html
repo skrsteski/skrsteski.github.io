@@ -1,0 +1,3 @@
+{{- with .Params.links -}}
+<div class="pub-links">[{{ range $i, $l := . }}{{ if $i }} | {{ end }}{{ if $l.url }}<a href="{{ $l.url }}" target="_blank">{{ $l.name }}</a>{{ else }}{{ $l.name }}{{ end }}{{ end }}]</div>
+{{- end -}}
