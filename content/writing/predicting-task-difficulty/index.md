@@ -64,7 +64,7 @@ Y =
 \end{array}
 $$
 
-where $1$ denotes success, $0$ denotes failure, and $x$ denotes a missing evaluation. Each row is a unique agent configuration (say, Claude Sonnet 4.5), and each column is a unique task. Luckily, we have already collected the necessary data (see [Messier](https://huggingface.co/datasets/Andromede-AI/messier)). Other datasets may exist by the time you read this, and perhaps they can be combined. The first thing to notice is that the matrix will likely be sparse (roughly 5-10% filled). The second thing to note is that we want to model the following (also known as the [Rasch model](https://en.wikipedia.org/wiki/Rasch_model)):
+where $1$ denotes success, $0$ denotes failure, and $x$ denotes a missing evaluation. Each row is a unique agent configuration (say, Claude Sonnet 4.5), and each column is a unique task. Luckily, we have already collected the necessary data (see [Messier](https://huggingface.co/datasets/Andromede-AI/messier)). Other datasets may exist by the time you read this, and perhaps they can be combined. The first thing to notice is that the matrix will likely be sparse, as not every agent is evaluated on every task (roughly 5-10% filled). The second thing to note is that we want to model the following (also known as the [Rasch model](https://en.wikipedia.org/wiki/Rasch_model)):
 
 $$
 P(Y_{ij}=1 \mid \theta_i,\beta_j)

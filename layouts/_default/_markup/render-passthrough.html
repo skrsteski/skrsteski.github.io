@@ -1,2 +1,6 @@
 {{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
-{{- transform.ToMath .Inner $opts -}}
+{{- $tex := .Inner -}}
+{{- /* Same colours as the Andromede version: capability (theta) blue, difficulty (beta) rust. */ -}}
+{{- $tex = replaceRE `\\theta([^a-zA-Z]|$)` `{\color{#4c64c4}\theta}$1` $tex -}}
+{{- $tex = replaceRE `\\beta([^a-zA-Z]|$)` `{\color{#b5532f}\beta}$1` $tex -}}
+{{- transform.ToMath $tex $opts -}}
