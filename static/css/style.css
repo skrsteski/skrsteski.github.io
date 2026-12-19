@@ -500,7 +500,7 @@ a:hover { color: var(--link-hover); }
 .post th, .post td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--border); }
 .post td:first-child { white-space: nowrap; }
 /* Numbers in tables use the text font, not the formula font. */
-.post table .katex, .post table .katex .katex-html * { font-family: var(--font); font-size: 1em; line-height: inherit; }
+.post table .katex .mop { font-family: var(--font); font-variant-numeric: tabular-nums; }
 .post .katex { font-size: 1.08em; }
 .post .katex .accent { color: inherit; }
 .post .katex-display { margin: 1.75rem 0; padding: 0.9rem 1rem; border-left: 2px solid #4c64c4; overflow-x: auto; overflow-y: hidden; }
@@ -658,8 +658,10 @@ footer { margin-top: 3rem; }
   .writing-item { grid-template-columns: 112px minmax(0, 1fr); gap: 1rem; align-items: start; }
   .post .katex-display { padding: 0.8rem 0.4rem; }
   .post .katex-display .katex { font-size: 0.84em; }
-  .post td:first-child { white-space: normal; }
-  .post table .katex .base { display: inline; width: auto; white-space: normal; }
+  .post table:has(.katex) tr { display: grid; }
+  .post table:has(.katex) th:last-child { position: absolute; clip-path: inset(50%); }
+  .post table:has(.katex) td { padding-right: 0; }
+  .post table:has(.katex) td:first-child { padding-bottom: 0; border: 0; }
   .pub-modal-content { width: calc(100% - 2rem); padding: 1.25rem; }
   .pub-nav-btn .nav-label { display: none; }
 }
