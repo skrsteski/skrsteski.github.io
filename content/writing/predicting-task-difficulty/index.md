@@ -40,7 +40,7 @@ There are a few properties that we are interested in measuring when it comes to 
 
 Both approaches come with some pretty disappointing caveats, and we are looking for something better, both in accuracy and computational efficiency. In other words, we would like an inexpensive approximation and a task-local notion of difficulty that lets us predict whether a task is likely to be easy or hard prior to spending large amounts of compute. If successful, this would allow us to calibrate task difficulty at generation time or, for instance, introduce progressively more difficult tasks to improve training efficiency.
 
-**Contamination.** One possible reason why benchmarks are easily saturated without us noticing a corresponding qualitative improvement is contamination. Intuitively, contamination is supposed to play a significant part in difficulty. An anthropomorphic analogy: when we, as humans, are given a task that we have not seen before: we might be surprised (the setting in which we see the information is novel), potentially making the task harder. If, on the other hand, we had seen the same task before and knew its solution, we would probably find it trivial.
+**Contamination.** One possible reason why benchmarks are easily saturated without us noticing a corresponding qualitative improvement is contamination. Intuitively, contamination is supposed to play a significant part in difficulty. An anthropomorphic analogy: when we, as humans, are given a task that we have not seen before, we might be surprised (the setting in which we see the information is novel), potentially making the task harder. If, on the other hand, we had seen the same task before and knew its solution, we would probably find it trivial.
 
 ## Methodology
 
