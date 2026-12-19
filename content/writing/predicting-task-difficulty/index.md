@@ -72,7 +72,7 @@ P(Y_{ij}=1 \mid \theta_i,\beta_j)
 = \frac{1}{1+e^{-(\theta_i-\beta_j)}}
 $$
 
-where we aim to learn two sets of _scalars_: $\theta_i$, representing agent capability (one per agent), and $\beta_j$, representing task difficulty (one per task). This is somewhat similar to matrix factorization, with the difference being that the latent quantities interact through a scalar difference rather than a dot product. Why would these parameters represent difficulty? Because of how the model is defined, think about these three cases:
+where we aim to learn two sets of _scalars_: $\theta_i$, representing agent capability (one per agent), and $\beta_j$, representing task difficulty (one per task). This is somewhat similar to matrix factorization, with the difference being that the latent quantities interact through a scalar difference rather than a dot product. Why would these parameters represent difficulty? Because of how the model is defined. Think about these three cases:
 
 
 $$
@@ -96,7 +96,7 @@ Something else to consider: capability for models could be hierarchical, as Clau
 
 Given some cheap features as input, we want to predict $\beta$ (the scalar target we built in Stage 1). This is a classical regression problem, so the main research problem is finding a feature set that makes the prediction both cheap and accurate. Simple baselines could include the length of the text, the date, or an LLM judge rating difficulty on a Likert (or other) scale. Slightly more complex features could be metadata and embeddings. We actually overlooked the LLM judge baseline in our paper, blinded by the pursuit of things we found more interesting. One of those, related to the human analogy above, is surprisal, which we explore here. The problem is still very much open. Even the features in our paper, which include a slightly more sophisticated version of the one below, are not predictive enough. So take this as an invitation to think about the problem with us, as that is our main goal here.
 
-Initially, we thought of using the log probabilities assigned by $N$ open-weight models to the task description. If the description contains unfamiliar information, we might expect the probabilities assigned to its tokens to be lower (the context is surprising; recall the human analogy from before). We can quantify this through mean token surprisal:
+The idea is to use the log probabilities assigned by $N$ open-weight models to the task description. If the description contains unfamiliar information, we might expect the probabilities assigned to its tokens to be lower (the context is surprising; recall the human analogy from before). We can quantify this through mean token surprisal:
 
 $$
 s(m,t) =
