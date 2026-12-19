@@ -120,13 +120,13 @@ $$
 
 We could simply take the minimum and maximum observed surprisal for each model across the training set. Ideally, though, we would like our reference points to be independent of the particular collection of tasks we happen to have. Since surprisal is lower-bounded by zero, we can take $s_{\min}(m)=0$. But what is the maximum? A natural first guess is a model that is completely clueless, meaning it assigns a uniform distribution over its vocabulary $\mathcal{V}_m$. The surprisal of any token would then be $\log|\mathcal{V}_m|$. However, a model can be confidently wrong which is worse than clueless, making the above a reference point rather than a true maximum. Alternatively, we could run a few sequences of random tokens (gibberish) through the model and use their mean surprisal. Which one works better is a matter of experimentation. To illustrate this feature, consider the following hypothetical cases:
 
-| Surprisal across models | Interpretation |
+| Normalized surprisal across models | Interpretation |
 | --- | --- |
 | $[\underset{m_1}{0.09}, \underset{m_2}{0.10}, \underset{m_3}{0.09}, \underset{m_4}{0.10}, \underset{m_5}{0.10}]$ | **Low mean, low variance.** The task description is predictable across models, potentially indicating familiarity. |
 | $[\underset{m_1}{0.09}, \underset{m_2}{0.17}, \underset{m_3}{0.13}, \underset{m_4}{0.26}, \underset{m_5}{0.16}]$ | **Higher variance.** Some models find the task description more surprising than others, potentially indicating uneven exposure. |
 | $[\underset{m_1}{0.45}, \underset{m_2}{0.48}, \underset{m_3}{0.44}, \underset{m_4}{0.49}, \underset{m_5}{0.46}]$ | **High mean, low variance.** The task description is surprising across models, potentially indicating greater difficulty. |
 
-These are, of course, intuitions. Linguistic surprise does not necessarily translate into difficulty, but perhaps there is enough of a relationship between the two to make it a useful predictive feature. To get a feeling for what these values actually look like, we measured mean token surprisal under OLMo-1B over a few categories of short prompts, with random-token strings as a control. The results are shown below. Interestingly, mean surprisal is lowest for code. But how much of this can be attributed to familiarity, and how much to the syntactic constraints of the language itself?
+These are, of course, intuitions. Linguistic surprise does not necessarily translate into difficulty, but perhaps there is enough of a relationship between the two to make it a useful predictive feature. To get a feeling for what the raw values actually look like, we measured mean token surprisal under OLMo-1B over a few categories of short prompts, with random-token strings as a control. The results are shown below. Interestingly, mean surprisal is lowest for code. But how much of this can be attributed to familiarity, and how much to the syntactic constraints of the language itself?
 
 ![Mean token surprisal under OLMo-1B across prompt categories. Bars show means over five prompts per category, and error bars show standard deviations.](olmo-surprisal.svg)
 
