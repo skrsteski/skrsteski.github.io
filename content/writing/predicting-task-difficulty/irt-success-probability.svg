@@ -1,0 +1,48 @@
+<svg class="d-chart" style="--plot-width: max(87.5%, 25rem); max-width: var(--plot-width); margin-left: max(0px, 50% - var(--plot-width) * 206 / 366)" xmlns="http://www.w3.org/2000/svg" viewBox="3 5 366 196" font-family="Geist, sans-serif" font-size="9.8" role="img" aria-label="The Rasch model predicts a probability of success of about 12%, 50% and 88% when agent capability minus task difficulty is −2, 0 and 2, respectively.">
+  <path fill="none" stroke="#d8d8d8" stroke-width=".45" d="M52.5 10.5H365.5 M52.5 47.875H365.5 M52.5 85.25H365.5 M52.5 122.625H365.5"/>
+  <path fill="none" stroke="#9e9ea6" stroke-width=".6" stroke-dasharray="2 2" d="M130.75 160V142.179 M209 160V85.25 M287.25 160V28.321"/>
+  <path fill="none" stroke="#6074d6" stroke-width="1.85" d="M52.5 157.311
+    C59.021 156.871 65.542 156.327 72.063 155.618
+    C78.583 154.909 85.104 154.035 91.625 152.91
+    C98.146 151.784 104.667 150.406 111.188 148.659
+    C117.708 146.912 124.229 144.795 130.75 142.179
+    C137.271 139.563 143.792 136.444 150.313 132.727
+    C156.833 129.011 163.354 124.692 169.875 119.793
+    C176.396 114.894 182.917 109.413 189.438 103.558
+    C195.958 97.702 202.479 91.479 209 85.25
+    C215.521 79.021 222.042 72.798 228.563 66.942
+    C235.083 61.087 241.604 55.606 248.125 50.707
+    C254.646 45.808 261.167 41.489 267.688 37.773
+    C274.208 34.056 280.729 30.937 287.25 28.321
+    C293.771 25.705 300.292 23.588 306.813 21.841
+    C313.333 20.094 319.854 18.716 326.375 17.59
+    C332.896 16.465 339.417 15.591 345.938 14.882
+    C352.458 14.173 358.979 13.629 365.5 13.189"/>
+  <g fill="#4c64c4" stroke="#fff" stroke-width="1.1">
+    <circle cx="130.75" cy="142.179" r="3.35"/>
+    <circle cx="209" cy="85.25" r="3.35"/>
+    <circle cx="287.25" cy="28.321" r="3.35"/>
+  </g>
+  <g font-weight="500">
+    <text x="124.75" y="135.75" text-anchor="end">12%</text>
+    <text x="202" y="79.25" text-anchor="end">50%</text>
+    <text x="293.25" y="41">88%</text>
+  </g>
+  <path fill="none" stroke="#000" stroke-width=".75" d="M52.5 10.5V160H365.5 M48.5 10.5h4 M48.5 47.875h4 M48.5 85.25h4 M48.5 122.625h4 M48.5 160h4 M52.5 160v4 M130.75 160v4 M209 160v4 M287.25 160v4 M365.5 160v4"/>
+  <g text-anchor="end">
+    <text x="45.5" y="13.93">100%</text>
+    <text x="45.5" y="51.305">75%</text>
+    <text x="45.5" y="88.68">50%</text>
+    <text x="45.5" y="126.055">25%</text>
+    <text x="45.5" y="163.43">0%</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="52.5" y="174.5">−4</text>
+    <text x="130.75" y="174.5">−2</text>
+    <text x="209" y="174.5">0</text>
+    <text x="287.25" y="174.5">2</text>
+    <text x="365.5" y="174.5">4</text>
+    <text transform="translate(14 85.25) rotate(-90)">probability of success</text>
+    <text x="209" y="193">agent capability (<tspan font-family="KaTeX_Math, serif" font-style="italic" font-size="11.8" fill="#4c64c4">θ<tspan font-size="8.2" dy="2">i</tspan></tspan><tspan dy="-2">) − task difficulty (</tspan><tspan font-family="KaTeX_Math, serif" font-style="italic" font-size="11.8" fill="#b5532f">β<tspan font-size="8.2" dy="2">j</tspan></tspan><tspan dy="-2">)</tspan></text>
+  </g>
+</svg>

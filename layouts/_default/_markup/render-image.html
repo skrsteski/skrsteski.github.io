@@ -1,0 +1,10 @@
+{{- $res := .Page.Resources.Get .Destination -}}
+{{- if and $res (eq $res.MediaType.SubType "svg") -}}
+<figure>{{ $res.Content | safeHTML }}<figcaption>{{ .PlainText }}</figcaption></figure>
+{{- else if $res -}}
+{{- with .Title }}<figure class="post-image">{{ end -}}
+<img{{ if not .Title }} class="post-image"{{ end }} src="{{ $res.RelPermalink }}" width="{{ $res.Width }}" height="{{ $res.Height }}" alt="{{ .PlainText }}">
+{{- with .Title }}<figcaption>{{ $.Page.RenderString . }}</figcaption></figure>{{ end -}}
+{{- else -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}">
+{{- end -}}

@@ -15,15 +15,15 @@
   --button-fill: var(--blue-light);
   --button-fill-fg: var(--ink);
 
-  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --sans: var(--font);
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --dots: "Doto", var(--mono);
 
   --fs-1: 0.875rem;
-  --fs-2: clamp(0.875rem, 0.85rem + 0.2vw, 1rem);
-  --fs-3: clamp(1rem, min(0.7rem + 1vw, 0.975rem + 0.4vw), 1.25rem);
-  --fs-4: clamp(1.25rem, min(0.75rem + 1.8vw, 1.2rem + 0.75vw), 1.75rem);
-  --fs-5: clamp(1.5rem, min(0.75rem + 3vw, 1.5rem + 1vw), 2.25rem);
+  --fs-2: 0.94rem;
+  --fs-3: 17px;
+  --fs-4: 1.35rem;
+  --fs-5: 1.8rem;
 
   --text-xs: var(--fs-1);
   --text-sm: var(--fs-1);
@@ -39,7 +39,7 @@
   --display: var(--fs-5);
   --leading: 1.35;
   --body-font: var(--sans);
-  --body-weight: 350;
+  --body-weight: 400;
 
   --gutter: clamp(min(6vw, 20px), 4vw, 56px);
   --content: clamp(42rem, 66vw, 57.0625rem);
@@ -48,9 +48,11 @@
   --ease: cubic-bezier(0.86, 0, 0.07, 1);
 }
 
-/* Read the post in the Andromede blog font, not the personal site's. */
+/* Same fonts and sizes as the other posts on this site. */
 .andromede-post { font-family: var(--sans); font-weight: var(--body-weight); color: var(--ink); }
-.andromede-post h1, .andromede-post h2, .andromede-post h3 { font-family: var(--sans); color: var(--ink); }
+.andromede-post h1, .andromede-post h2, .andromede-post h3 { font-family: var(--font-heading); color: #2f2f2f; }
+.andromede-post .prose { line-height: 1.7; }
+.andromede-post .prose p strong, .andromede-post .prose li strong { font-weight: 700; }
 .andromede-post .prose a { color: var(--link); }
 .andromede-post .prose a:hover { color: var(--link-hover); }
 /* Body text justified, as on the rest of the personal site. */
@@ -60,3 +62,7 @@
 .andromede-post .prose { max-width: none; }
 /* Same breathing room under the nav bar as the other pages' headings. */
 .andromede-post article.post { padding-top: 24px; }
+.andromede-post .page-meta time { font-size: var(--fs-3); }
+@media (max-width: 600px) {
+  .andromede-post { --fs-3: 16px; --fs-5: 1.5rem; }
+}

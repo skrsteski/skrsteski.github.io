@@ -1,0 +1,13 @@
+{{ define "head" }}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
+{{ end }}
+{{ define "main" }}
+<article class="post">
+  <h1>{{ .Title }}</h1>
+  <p class="post-meta">{{ .Date.Format "January 2, 2006" }}</p>
+  {{ partial "links.html" . }}
+  <div class="post-content">
+    {{ .Content }}
+  </div>
+</article>
+{{ end }}

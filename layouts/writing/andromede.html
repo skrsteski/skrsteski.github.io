@@ -1,9 +1,9 @@
 {{ define "head" }}
   {{ with .Params.canonical }}<link rel="canonical" href="{{ . }}">{{ end }}
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..500&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="/andromede/css/tokens.css">
-  <link rel="stylesheet" href="/andromede/css/blog.css">
-  <link rel="stylesheet" href="/andromede/css/benchmark.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/andromede/css/tokens.css?v={{ now.Unix }}">
+  <link rel="stylesheet" href="/andromede/css/blog.css?v={{ now.Unix }}">
+  <link rel="stylesheet" href="/andromede/css/benchmark.css?v={{ now.Unix }}">
   <script defer src="/andromede/js/charts.js"></script>
   <script defer src="/andromede/js/benchmark.js"></script>
   <script defer src="{{ .RelPermalink }}figures/page.js"></script>
