@@ -6,6 +6,7 @@ layout: andromede
 aliases: ["/blog/w3b/"]
 thumb: "thumb.jpg"
 links:
-  - name: "tbd"
+  - name: "paper"
+    url: "https://arxiv.org/abs/2612.33378"
 canonical: "https://andromede.ai/research/w3b/"
 ---
